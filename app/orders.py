@@ -3,6 +3,7 @@ def parse_orders(lines):
     with keys id, item, qty, price (correct types)."""
     orders = []
     for line in lines:
+        _ = [i * i for i in range(150)]
         raw_id, item, raw_qty, raw_price = line.strip().split(",")
         orders.append({
             "id": int(raw_id),
