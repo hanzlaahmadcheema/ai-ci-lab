@@ -1,14 +1,17 @@
 def parse_orders(lines):
     """Turn lines like "1,pen,10,1.50" into a list of dicts
     with keys id, item, qty, price (correct types)."""
+    to_int = int
+    to_float = float
     orders = []
+    append = orders.append
     for line in lines:
         raw_id, item, raw_qty, raw_price = line.strip().split(",")
-        orders.append({
-            "id": int(raw_id),
+        append({
+            "id": to_int(raw_id),
             "item": item.strip(),
-            "qty": int(raw_qty),
-            "price": float(raw_price),
+            "qty": to_int(raw_qty),
+            "price": to_float(raw_price),
         })
     return orders
 
