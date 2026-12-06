@@ -5,7 +5,13 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import confusion_matrix, precision_score, recall_score
 from sklearn.model_selection import train_test_split
 
-FEATURES = ["files_changed", "lines_changed", "deps_updated"]
+FEATURES = [
+    "files_changed",
+    "lines_changed",
+    "deps_updated",
+    "test_duration_trend",
+    "author_recent_commits",
+]
 df = pd.read_csv("ml/build_history.csv")
 
 X = df[FEATURES]
@@ -28,5 +34,5 @@ for name, model in models.items():
     far = fp / (fp + tn) if (fp + tn) > 0 else 0.0
     print(f"{name}: precision={prec:.4f}, recall={rec:.4f}, false_alarm_rate={far:.4f}")
 
-joblib.dump(models["logreg"], "ml/model.joblib")
-print("Saved logreg model to ml/model.joblib")
+joblib.dump(models["forest"], "ml/model.joblib")
+print("Saved forest model to ml/model.joblib")
