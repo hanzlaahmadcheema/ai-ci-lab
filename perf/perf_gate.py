@@ -1,22 +1,34 @@
 import json
+import os
 import sys
 
 
 def main():
     with open("perf/baseline.json", encoding="utf-8") as f:
-        baseline = json.load(f)["p95_ms"]
+        base = json.load(f)
     with open("perf/current.json", encoding="utf-8") as f:
-        current = json.load(f)["p95_ms"]
+        curr = json.load(f)
 
-    if current > baseline * 1.10:
-        pct = ((current - baseline) / baseline) * 100.0
-        print(
-            f"Performance gate FAILED: baseline p95={baseline:.4f}ms, "
-            f"current p95={current:.4f}ms (+{pct:.2f}% > 10% limit)"
-        )
+    limits = {
+        "p95_ms": float(os.environ.get("PERF_MAX_P95_PCT", "10")),
+        "p99_ms": float(os.environ.get("PERF_MAX_P99_PCT", "20")),
+        "peak_mem_kb": float(os.environ.get("PERF_MAX_MEM_PCT", "15")),
+    }
+
+    failures = []
+    for metric, max_pct in limits.items():
+        b_val = base[metric]
+        c_val = curr[metric]
+        pct = ((c_val - b_val) / b_val) * 100.0 if b_val > 0 else 0.0
+        print(f"{metric}: baseline={b_val}, current={c_val} ({pct:+.2f}%, limit=+{max_pct:.1f}%)")
+        if c_val > b_val * (1.0 + max_pct / 100.0):
+            failures.append(f"{metric} +{pct:.2f}% > +{max_pct:.1f}%")
+
+    if failures:
+        print("Performance gate FAILED: " + "; ".join(failures))
         sys.exit(1)
 
-    print(f"Performance OK (baseline={baseline:.4f}ms, current={current:.4f}ms)")
+    print("Performance OK")
 
 
 if __name__ == "__main__":
